@@ -18,6 +18,7 @@ A comprehensive WordPress membership system with points management, benefits tra
 - [Security Features](#security-features)
 - [Testing](#testing)
 - [Troubleshooting](#troubleshooting)
+- [Git Repository & Development](#git-repository--development)
 - [Changelog](#changelog)
 
 ## 🎯 Overview
@@ -648,6 +649,186 @@ if (defined('WP_DEBUG') && WP_DEBUG) {
 | CM003 | Email already in queue | Check for duplicate submissions |
 | CM004 | Insufficient points | Verify user's point balance |
 | CM005 | Invalid nonce | Refresh page and retry |
+
+## 🚀 Git Repository & Development
+
+### Repository Information
+
+**🔗 GitHub Repository**: https://github.com/Valery-One/OneClub-WordPress-Plugin
+
+The OneClub plugin is hosted on GitHub with a professional development workflow including:
+
+### Branch Structure
+- **`main`** - Production-ready code, stable releases only
+- **`dev`** - Development branch, all new features merge here first
+- **`feature/*`** - Individual feature development branches
+- **`hotfix/*`** - Critical bug fixes for production issues
+
+### Getting Started with Development
+
+#### 1. Clone Repository
+```bash
+# Clone the repository
+git clone https://github.com/Valery-One/OneClub-WordPress-Plugin.git
+cd OneClub-WordPress-Plugin
+
+# Switch to development branch
+git checkout dev
+```
+
+#### 2. Create Feature Branch
+```bash
+# Always create feature branches from dev
+git checkout dev
+git pull origin dev
+git checkout -b feature/your-feature-name
+```
+
+#### 3. Development Workflow
+```bash
+# Make your changes
+# ... edit files ...
+
+# Stage and commit changes
+git add .
+git commit -m "Add your feature description
+
+✨ New feature details:
+- Feature implementation
+- Tests added
+- Documentation updated
+
+🚀 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>"
+
+# Push feature branch
+git push -u origin feature/your-feature-name
+```
+
+#### 4. Create Pull Request
+1. Go to GitHub repository
+2. Click "New Pull Request"
+3. Select `dev` as base branch
+4. Select your `feature/your-feature-name` as compare branch
+5. Fill in PR template and submit
+
+#### 5. Release Process
+```bash
+# When dev is ready for release
+git checkout main
+git merge dev
+git tag -a v1.1.0 -m "Release version 1.1.0"
+git push origin main --tags
+```
+
+### Pushing Changes to GitHub
+
+#### First Time Setup (Already Done)
+The repository was created and pushed using GitHub CLI:
+
+```bash
+# Repository was created with
+gh repo create OneClub-WordPress-Plugin --public --description "OneClub - Complete WordPress Membership Plugin"
+
+# Remote was added and pushed
+git remote add origin https://github.com/Valery-One/OneClub-WordPress-Plugin.git
+git push -u origin main
+git push -u origin dev
+```
+
+#### Regular Development Push Commands
+```bash
+# Check status
+git status
+
+# Stage changes
+git add .
+# or stage specific files
+git add file1.php file2.js
+
+# Commit with descriptive message
+git commit -m "Your commit message
+
+Detailed description of changes:
+- What was changed
+- Why it was changed
+- Any breaking changes
+
+🚀 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>"
+
+# Push to GitHub
+git push origin your-branch-name
+```
+
+#### Common Git Operations
+```bash
+# Pull latest changes
+git pull origin dev
+
+# Check branch status
+git branch -a
+
+# Switch branches
+git checkout main
+git checkout dev
+git checkout -b feature/new-feature
+
+# View commit history
+git log --oneline --graph --all
+
+# Check remote repositories
+git remote -v
+
+# Sync with remote changes
+git fetch origin
+git merge origin/dev
+```
+
+### Development Guidelines
+
+#### Commit Message Format
+```
+Short description (50 chars or less)
+
+Longer description explaining the change in detail:
+- What was changed
+- Why it was changed  
+- Impact on functionality
+- Any breaking changes
+
+🚀 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+#### Branch Naming Conventions
+- `feature/add-email-notifications`
+- `feature/member-tier-system`
+- `bugfix/points-calculation-error`
+- `hotfix/security-vulnerability`
+
+#### Before Pushing Checklist
+- [ ] Code follows WordPress coding standards
+- [ ] All functions are properly documented
+- [ ] No PHP errors or warnings
+- [ ] JavaScript console is clean
+- [ ] Mobile responsive design verified
+- [ ] Security checks completed (sanitization, validation)
+- [ ] README.md updated if needed
+
+### Repository Statistics
+- **Total Files**: 20+ plugin files
+- **Lines of Code**: 4,700+ lines
+- **Languages**: PHP, JavaScript, CSS
+- **Documentation**: Complete README.md + CONTRIBUTING.md
+- **Security**: Nonce verification, sanitization, prepared statements
+
+### Continuous Integration (Future)
+Planning to add:
+- GitHub Actions for automated testing
+- PHP CodeSniffer for coding standards
+- WordPress Plugin Directory deployment
+- Automated version bumping
 
 ## 📝 Changelog
 
