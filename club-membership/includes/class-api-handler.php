@@ -188,10 +188,12 @@ class Club_Membership_API_Handler {
             return new WP_Error('database_error', 'Failed to add member to queue.', array('status' => 500));
         }
         
+        global $wpdb;
+        
         return new WP_REST_Response(array(
             'success' => true,
             'message' => 'Membership request submitted successfully. You will be contacted soon.',
-            'queue_id' => $database->wpdb->insert_id
+            'queue_id' => $wpdb->insert_id
         ), 201);
     }
     

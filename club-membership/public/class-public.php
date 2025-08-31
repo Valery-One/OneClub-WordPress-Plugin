@@ -46,9 +46,9 @@ class Club_Membership_Public {
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('club_membership_public_nonce'),
             'user_id' => get_current_user_id(),
-            'is_checkout' => is_checkout(),
+            'is_checkout' => function_exists('is_checkout') ? is_checkout() : false,
             'popup_delay' => $settings_manager->get_setting('popup_delay_seconds', 3) * 1000,
-            'currency_symbol' => get_woocommerce_currency_symbol(),
+            'currency_symbol' => function_exists('get_woocommerce_currency_symbol') ? get_woocommerce_currency_symbol() : '$',
             'points_ratio' => $this->points_manager->get_points_ratio()
         ));
     }

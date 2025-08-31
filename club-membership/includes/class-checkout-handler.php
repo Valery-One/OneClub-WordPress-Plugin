@@ -24,7 +24,7 @@ class Club_Membership_Checkout_Handler {
     }
     
     public function init_checkout_hooks() {
-        if (!is_admin() && is_wc_endpoint_url('order-pay')) {
+        if (!is_admin() && function_exists('is_wc_endpoint_url') && is_wc_endpoint_url('order-pay')) {
             return;
         }
     }
@@ -76,7 +76,7 @@ class Club_Membership_Checkout_Handler {
         $is_birthday = $this->points_manager->is_user_birthday($user_id);
         $birthday_discount = 0;
         
-        if ($is_birthday) {
+        if ($is_birthday && function_exists('WC') && WC()->cart) {
             $cart_total = WC()->cart->get_subtotal();
             $birthday_discount = $this->points_manager->calculate_birthday_discount($cart_total);
         }
@@ -93,14 +93,14 @@ class Club_Membership_Checkout_Handler {
         
         if ($welcome_benefit > 0) {
             echo '<div class="welcome-benefit">';
-            echo '<p>Welcome Bonus: <span id="welcome-amount">' . wc_price($welcome_benefit) . '</span></p>';
+            echo '<p>Welcome Bonus: <span id="welcome-amount">' . (function_exists('wc_price') ? wc_price($welcome_benefit) : '$' . number_format($welcome_benefit, 2)) . '</span></p>';
             echo '<button type="button" class="button use-welcome-btn" id="use-welcome-btn">Use Welcome Bonus</button>';
             echo '</div>';
         }
         
         if ($is_birthday) {
             echo '<div class="birthday-discount active">';
-            echo '<p>🎂 Birthday Discount Applied: ' . wc_price($birthday_discount) . ' (' . $this->points_manager->get_birthday_discount_percentage() . '%)</p>';
+            echo '<p>🎂 Birthday Discount Applied: ' . (function_exists('wc_price') ? wc_price($birthday_discount) : '$' . number_format($birthday_discount, 2)) . ' (' . $this->points_manager->get_birthday_discount_percentage() . '%)</p>';
             echo '</div>';
         }
         
@@ -126,7 +126,7 @@ class Club_Membership_Checkout_Handler {
         echo '</div>';
         echo '<div class="points-preview">';
         echo '<p>Points to use: <span id="points-to-use">0</span></p>';
-        echo '<p>Discount amount: <span id="discount-preview">' . wc_price(0) . '</span></p>';
+        echo '<p>Discount amount: <span id="discount-preview">' . (function_exists('wc_price') ? wc_price(0) : '$0.00') . '</span></p>';
         echo '</div>';
         echo '<button type="button" class="button button-primary" id="apply-points">Apply Points</button>';
         echo '</div>';
@@ -145,7 +145,7 @@ class Club_Membership_Checkout_Handler {
     }
     
     private function apply_birthday_discount($user_id) {
-        if ($this->points_manager->is_user_birthday($user_id)) {
+        if ($this->points_manager->is_user_birthday($user_id) && function_exists('WC') && WC()->cart) {
             $cart_total = WC()->cart->get_subtotal();
             $discount_amount = $this->points_manager->calculate_birthday_discount($cart_total);
             
@@ -156,21 +156,22 @@ class Club_Membership_Checkout_Handler {
     }
     
     private function apply_session_benefits($user_id) {
-        $session_points = WC()->session->get('club_points_to_use', 0);
-        $session_welcome = WC()->session->get('club_welcome_benefit_to_use', 0);
+        $session_points = (function_exists('WC') && WC()->session) ? WC()->session->get('club_points_to_use', 0) : 0;
+        $session_welcome = (function_exists('WC') && WC()->session) ? WC()->session->get('club_welcome_benefit_to_use', 0) : 0;
         
-        if ($session_points > 0) {
+        if ($session_points > 0 && function_exists('WC') && WC()->cart) {
             $points_ratio = $this->points_manager->get_points_ratio();
             $discount_amount = $session_points * $points_ratio;
             WC()->cart->add_fee('Points Discount (' . $session_points . ' points)', -$discount_amount);
         }
         
-        if ($session_welcome > 0) {
+        if ($session_welcome > 0 && function_exists('WC') && WC()->cart) {
             WC()->cart->add_fee('Welcome Bonus', -$session_welcome);
         }
     }
     
     public function process_order_points($order_id) {
+        if (!function_exists('wc_get_order')) return;
         $order = wc_get_order($order_id);
         $user_id = $order->get_user_id();
         
@@ -178,19 +179,23 @@ class Club_Membership_Checkout_Handler {
             return;
         }
         
-        $session_points = WC()->session->get('club_points_to_use', 0);
-        $session_welcome = WC()->session->get('club_welcome_benefit_to_use', 0);
+        $session_points = (function_exists('WC') && WC()->session) ? WC()->session->get('club_points_to_use', 0) : 0;
+        $session_welcome = (function_exists('WC') && WC()->session) ? WC()->session->get('club_welcome_benefit_to_use', 0) : 0;
         
         if ($session_points > 0) {
             $this->points_manager->deduct_points($user_id, $session_points, 'Order #' . $order_id);
             $order->add_order_note('Used ' . $session_points . ' club points for discount.');
-            WC()->session->__unset('club_points_to_use');
+            if (function_exists('WC') && WC()->session) {
+                WC()->session->__unset('club_points_to_use');
+            }
         }
         
         if ($session_welcome > 0) {
             $this->points_manager->use_welcome_benefit($user_id);
-            $order->add_order_note('Used welcome benefit of ' . wc_price($session_welcome) . '.');
-            WC()->session->__unset('club_welcome_benefit_to_use');
+            $order->add_order_note('Used welcome benefit of ' . (function_exists('wc_price') ? wc_price($session_welcome) : '$' . number_format($session_welcome, 2)) . '.');
+            if (function_exists('WC') && WC()->session) {
+                WC()->session->__unset('club_welcome_benefit_to_use');
+            }
         }
         
         $order_total = $order->get_total();
@@ -216,12 +221,14 @@ class Club_Membership_Checkout_Handler {
         $available_points = $this->points_manager->get_user_points($user_id);
         $calculation = $this->points_manager->calculate_point_usage($order_total, $available_points, $points_to_use);
         
-        WC()->session->set('club_points_to_use', $calculation['points_used']);
+        if (function_exists('WC') && WC()->session) {
+            WC()->session->set('club_points_to_use', $calculation['points_used']);
+        }
         
         wp_send_json_success(array(
             'points_used' => $calculation['points_used'],
             'discount_amount' => $calculation['discount_amount'],
-            'discount_formatted' => wc_price($calculation['discount_amount'])
+            'discount_formatted' => function_exists('wc_price') ? wc_price($calculation['discount_amount']) : '$' . number_format($calculation['discount_amount'], 2)
         ));
     }
     
@@ -237,11 +244,13 @@ class Club_Membership_Checkout_Handler {
         $welcome_benefit = $this->points_manager->get_user_welcome_benefit($user_id);
         
         if ($welcome_benefit > 0) {
-            WC()->session->set('club_welcome_benefit_to_use', $welcome_benefit);
+            if (function_exists('WC') && WC()->session) {
+                WC()->session->set('club_welcome_benefit_to_use', $welcome_benefit);
+            }
             
             wp_send_json_success(array(
                 'benefit_amount' => $welcome_benefit,
-                'benefit_formatted' => wc_price($welcome_benefit)
+                'benefit_formatted' => function_exists('wc_price') ? wc_price($welcome_benefit) : '$' . number_format($welcome_benefit, 2)
             ));
         } else {
             wp_send_json_error('No welcome benefit available');
